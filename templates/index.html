@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPENCLAW // CYBER INTELLIGENCE PLATFORM</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg0:#04070d;--bg1:#070d16;--bg2:#0a1220;--bg3:#0d1828;--bg4:#101f32;
+  --b1:#142035;--b2:#1c2f4a;--b3:#243a5e;
+  --cyan:#00d4ff;--cyan2:#0099cc;--cyan3:#006688;
+  --green:#00ff88;--green2:#00cc66;--green3:#008844;
+  --red:#ff3355;--amber:#ffaa00;--purple:#aa55ff;
+  --coral:#d05030;
+  --text:#b0cce0;--text2:#5a7a9a;--text3:#2a4a6a;
+  --mono:'JetBrains Mono',monospace;
+  --title:'Rajdhani',sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:var(--bg0);color:var(--text);font-family:var(--mono);font-size:12px;}
+
+body::before{
+  content:'';position:fixed;top:0;left:0;right:0;bottom:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,212,255,0.012) 2px,rgba(0,212,255,0.012) 4px);
+  pointer-events:none;z-index:9999;
+}
+
+.app{display:grid;grid-template-columns:200px 1fr 260px;grid-template-rows:44px 1fr;height:100vh;}
+
+/* HEADER */
+.header{
+  grid-column:1/-1;background:var(--bg1);border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;padding:0 12px;gap:0;
+}
+.logo-block{display:flex;align-items:center;gap:10px;padding-right:16px;border-right:1px solid var(--b1);margin-right:16px;}
+.logo-claw{width:28px;height:28px;flex-shrink:0;}
+.logo-name{font-family:var(--title);font-size:16px;font-weight:700;color:var(--cyan);letter-spacing:4px;}
+.logo-sub{font-size:8px;color:var(--text3);letter-spacing:3px;margin-top:1px;}
+
+.header-metrics{display:flex;gap:0;flex:1;}
+.hmetric{display:flex;align-items:center;gap:8px;padding:0 14px;border-right:1px solid var(--b1);}
+.hmetric-label{font-size:8px;color:var(--text3);letter-spacing:2px;line-height:1.4;}
+.hmetric-value{font-family:var(--title);font-size:15px;font-weight:600;}
+.hmetric-value.green{color:var(--green);}
+.hmetric-value.red{color:var(--red);}
+.hmetric-value.amber{color:var(--amber);}
+.hmetric-value.cyan{color:var(--cyan);}
+
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.model-select{background:var(--bg2);border:1px solid var(--b2);color:var(--cyan);padding:3px 8px;font-family:var(--mono);font-size:11px;border-radius:2px;outline:none;}
+.online-badge{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--green);letter-spacing:1px;padding:3px 8px;background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.15);border-radius:2px;}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.8)}}
+
+/* LEFT SIDEBAR */
+.sidebar-left{background:var(--bg1);border-right:1px solid var(--b1);display:flex;flex-direction:column;overflow:hidden;}
+.sidebar-scroll{flex:1;overflow-y:auto;padding:8px 0;}
+.sidebar-scroll::-webkit-scrollbar{width:3px;}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:var(--b2);}
+
+.s-section{padding:10px 10px 4px;font-size:8px;color:var(--text3);letter-spacing:3px;display:flex;align-items:center;gap:6px;}
+.s-section::after{content:'';flex:1;height:1px;background:var(--b1);}
+
+.agent-btn{
+  display:flex;align-items:center;gap:7px;padding:7px 10px;
+  cursor:pointer;border:none;background:none;color:var(--text2);
+  width:100%;text-align:left;font-family:var(--mono);font-size:11px;
+  border-left:2px solid transparent;transition:all 0.1s;
+}
+.agent-btn:hover{background:var(--bg2);color:var(--text);}
+.agent-btn.active{background:rgba(0,212,255,0.05);color:var(--cyan);border-left-color:var(--cyan);}
+.agent-btn .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.agent-btn .aname{flex:1;font-size:11px;}
+.agent-btn .atag{font-size:10px;}
+
+.quick-item{
+  display:block;padding:5px 10px 5px 18px;cursor:pointer;
+  background:none;border:none;color:var(--text3);width:100%;text-align:left;
+  font-family:var(--mono);font-size:10px;transition:all 0.1s;position:relative;
+}
+.quick-item::before{content:'›';position:absolute;left:10px;color:var(--text3);}
+.quick-item:hover{color:var(--cyan);background:var(--bg2);}
+.quick-item:hover::before{color:var(--cyan);}
+
+.sidebar-footer{padding:8px;border-top:1px solid var(--b1);}
+.sys-stat{display:flex;justify-content:space-between;padding:3px 0;font-size:10px;}
+.sys-stat-label{color:var(--text3);}
+.sys-stat-val{color:var(--text2);}
+
+/* MAIN */
+.main{display:flex;flex-direction:column;overflow:hidden;background:var(--bg0);}
+
+/* DASHBOARD STRIP */
+.dashboard{
+  background:var(--bg1);border-bottom:1px solid var(--b1);
+  padding:8px 12px;display:grid;
+  grid-template-columns:repeat(4,1fr) 2fr;gap:8px;
+}
+.dash-card{background:var(--bg2);border:1px solid var(--b1);border-radius:2px;padding:7px 10px;position:relative;overflow:hidden;}
+.dash-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;}
+.dash-card.c-red::before{background:var(--red);}
+.dash-card.c-amber::before{background:var(--amber);}
+.dash-card.c-green::before{background:var(--green);}
+.dash-card.c-cyan::before{background:var(--cyan);}
+.dash-card.c-purple::before{background:var(--purple);}
+.dash-label{font-size:8px;color:var(--text3);letter-spacing:2px;margin-bottom:3px;}
+.dash-value{font-family:var(--title);font-size:20px;font-weight:700;line-height:1;}
+.dash-card.c-red .dash-value{color:var(--red);}
+.dash-card.c-amber .dash-value{color:var(--amber);}
+.dash-card.c-green .dash-value{color:var(--green);}
+.dash-card.c-cyan .dash-value{color:var(--cyan);}
+.dash-card.c-purple .dash-value{color:var(--purple);}
+.dash-sub{font-size:9px;color:var(--text3);margin-top:2px;}
+
+.threat-feed{display:flex;flex-direction:column;gap:3px;}
+.tf-item{display:flex;gap:6px;align-items:center;font-size:9px;color:var(--text2);padding:2px 0;border-bottom:1px solid var(--b1);}
+.tf-item:last-child{border-bottom:none;}
+.tf-sev{font-size:8px;padding:1px 4px;border-radius:1px;font-weight:600;flex-shrink:0;}
+.tf-sev.crit{background:rgba(255,51,85,0.15);color:var(--red);}
+.tf-sev.high{background:rgba(255,170,0,0.15);color:var(--amber);}
+.tf-sev.med{background:rgba(0,212,255,0.10);color:var(--cyan);}
+.tf-time{color:var(--text3);flex-shrink:0;}
+.tf-desc{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* CHAT */
+.chat-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.messages{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px;}
+.messages::-webkit-scrollbar{width:3px;}
+.messages::-webkit-scrollbar-thumb{background:var(--b2);}
+
+.welcome-banner{border:1px solid var(--b2);border-radius:2px;padding:16px;background:var(--bg2);position:relative;overflow:hidden;}
+.welcome-banner::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--cyan),var(--purple),var(--cyan));
+  background-size:200% 100%;animation:shimmer 3s linear infinite;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.wb-title{font-family:var(--title);font-size:18px;font-weight:700;color:var(--cyan);letter-spacing:4px;margin-bottom:8px;}
+.wb-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;}
+.wb-agent{background:var(--bg3);border:1px solid var(--b2);border-radius:2px;padding:7px 8px;cursor:pointer;transition:all 0.15s;}
+.wb-agent:hover{border-color:var(--b3);background:var(--bg4);}
+.wb-agent-name{font-size:11px;font-weight:500;margin-bottom:2px;}
+.wb-agent-desc{font-size:9px;color:var(--text3);line-height:1.5;}
+
+.msg{display:flex;gap:8px;align-items:flex-start;animation:fadeIn 0.2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse;}
+
+.msg-av{width:28px;height:28px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;font-family:var(--title);font-weight:700;}
+.msg-av.agent{background:var(--bg3);border:1px solid var(--b2);}
+.msg-av.user{background:var(--bg3);border:1px solid var(--b1);color:var(--text3);}
+
+.msg-body{max-width:82%;}
+.msg.user .msg-body{align-items:flex-end;display:flex;flex-direction:column;}
+.msg-header{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:9px;color:var(--text3);}
+.agent-pill{padding:1px 6px;border-radius:1px;font-size:9px;letter-spacing:1px;font-weight:600;font-family:var(--title);}
+
+.msg-bubble{
+  background:var(--bg2);border:1px solid var(--b1);border-radius:2px;
+  padding:10px 12px;line-height:1.75;color:var(--text);
+}
+.msg.user .msg-bubble{background:rgba(0,80,160,0.2);border-color:var(--b2);color:#7aafdf;}
+.msg-bubble pre{background:var(--bg0);border:1px solid var(--b2);border-radius:2px;padding:10px 12px;margin:8px 0;overflow-x:auto;font-size:11px;line-height:1.6;position:relative;}
+.msg-bubble .code-lang{position:absolute;top:4px;right:8px;font-size:8px;color:var(--text3);letter-spacing:2px;}
+.msg-bubble p code{background:var(--bg3);color:var(--cyan);padding:1px 5px;border-radius:2px;}
+.msg-bubble code{font-family:var(--mono);font-size:11px;}
+
+.sev-CRITICAL{color:var(--red);font-weight:600;}
+.sev-HIGH{color:var(--amber);font-weight:600;}
+.sev-MEDIUM{color:var(--cyan);font-weight:600;}
+.sev-LOW{color:var(--green);font-weight:600;}
+.sev-INFO{color:var(--text2);}
+
+.ioc-panel{margin-top:8px;background:var(--bg0);border:1px solid var(--b2);border-radius:2px;overflow:hidden;}
+.ioc-header{background:rgba(255,170,0,0.08);border-bottom:1px solid var(--b1);padding:4px 10px;font-size:9px;color:var(--amber);letter-spacing:2px;}
+.ioc-body{padding:6px 10px;}
+.ioc-row{display:flex;gap:8px;padding:2px 0;font-size:10px;align-items:center;}
+.ioc-type{font-size:8px;color:var(--text3);letter-spacing:1px;width:48px;flex-shrink:0;}
+.ioc-val{color:var(--amber);word-break:break-all;}
+.lookup-links{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--b1);}
+.lookup-link{font-size:9px;padding:2px 7px;border:1px solid var(--b2);border-radius:1px;color:var(--cyan2);text-decoration:none;background:rgba(0,212,255,0.04);letter-spacing:0.5px;transition:all 0.1s;}
+.lookup-link:hover{background:rgba(0,212,255,0.1);color:var(--cyan);}
+.report-saved{margin-top:6px;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.15);border-radius:2px;font-size:9px;color:var(--green2);}
+
+.typing-row{display:none;align-items:center;gap:8px;padding:6px 14px;font-size:10px;color:var(--text3);}
+.typing-row.show{display:flex;}
+.typing-dots{display:flex;gap:3px;}
+.typing-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan3);animation:tdot 1.2s ease infinite;}
+.typing-dot:nth-child(2){animation-delay:0.2s;}
+.typing-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes tdot{0%,80%,100%{transform:translateY(0);opacity:0.4}40%{transform:translateY(-4px);opacity:1}}
+
+/* INPUT */
+.input-zone{background:var(--bg1);border-top:1px solid var(--b1);padding:10px 12px;}
+.input-top{display:flex;gap:8px;align-items:flex-end;margin-bottom:6px;}
+.terminal-prefix{font-size:12px;color:var(--green);flex-shrink:0;padding-bottom:10px;font-family:var(--mono);}
+.chat-input{flex:1;background:var(--bg0);border:1px solid var(--b2);border-radius:2px;color:var(--text);font-family:var(--mono);font-size:12px;padding:8px 10px;resize:none;height:40px;outline:none;line-height:1.5;transition:border-color 0.1s;}
+.chat-input:focus{border-color:var(--cyan3);}
+.chat-input::placeholder{color:var(--text3);}
+.send-btn{background:rgba(0,150,200,0.12);border:1px solid var(--cyan3);border-radius:2px;color:var(--cyan);font-family:var(--mono);font-size:11px;padding:0 14px;cursor:pointer;height:40px;letter-spacing:1px;transition:all 0.1s;flex-shrink:0;}
+.send-btn:hover{background:rgba(0,200,255,0.18);}
+.send-btn:disabled{opacity:0.35;cursor:not-allowed;}
+.input-bottom{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--text3);}
+.active-agent-strip{display:flex;align-items:center;gap:6px;}
+.agent-indicator{width:6px;height:6px;border-radius:50%;}
+
+/* RIGHT SIDEBAR */
+.sidebar-right{background:var(--bg1);border-left:1px solid var(--b1);display:flex;flex-direction:column;overflow:hidden;}
+.right-tabs{display:flex;border-bottom:1px solid var(--b1);}
+.rtab{flex:1;padding:8px 4px;text-align:center;font-size:9px;letter-spacing:1px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.1s;background:none;border-top:none;border-left:none;border-right:none;font-family:var(--mono);}
+.rtab:hover{color:var(--text2);}
+.rtab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+
+.right-content{flex:1;overflow-y:auto;padding:10px;}
+.right-content::-webkit-scrollbar{width:3px;}
+.right-content::-webkit-scrollbar-thumb{background:var(--b2);}
+
+.panel-label{font-size:8px;color:var(--text3);letter-spacing:2px;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.panel-label::after{content:'';flex:1;height:1px;background:var(--b1);}
+
+.inc-card{background:var(--bg2);border:1px solid var(--b1);border-radius:2px;padding:7px 9px;margin-bottom:5px;cursor:pointer;border-left:2px solid;transition:border-color 0.1s;}
+.inc-card:hover{border-color:var(--b3);}
+.inc-card.sev-c{border-left-color:var(--red);}
+.inc-card.sev-h{border-left-color:var(--amber);}
+.inc-card.sev-m{border-left-color:var(--cyan);}
+.inc-card.sev-l{border-left-color:var(--green);}
+.inc-title{font-size:11px;color:var(--text);margin-bottom:3px;}
+.inc-meta{font-size:9px;color:var(--text3);display:flex;gap:6px;}
+
+.sev-badge{font-size:8px;padding:1px 4px;border-radius:1px;font-weight:600;}
+.sev-badge.C{background:rgba(255,51,85,0.15);color:var(--red);}
+.sev-badge.H{background:rgba(255,170,0,0.15);color:var(--amber);}
+.sev-badge.M{background:rgba(0,212,255,0.10);color:var(--cyan);}
+.sev-badge.L{background:rgba(0,255,136,0.10);color:var(--green);}
+
+.rep-item{padding:6px 0;border-bottom:1px solid var(--b1);cursor:pointer;}
+.rep-item:hover .rep-name{color:var(--cyan);}
+.rep-name{font-size:10px;color:var(--text2);word-break:break-all;line-height:1.4;}
+.rep-meta{font-size:9px;color:var(--text3);margin-top:1px;display:flex;justify-content:space-between;}
+
+.mitre-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--b1);font-size:10px;cursor:pointer;}
+.mitre-row:hover .mitre-id{color:var(--cyan);}
+.mitre-id{color:var(--cyan2);font-weight:500;}
+.mitre-name{color:var(--text3);font-size:9px;}
+
+.timeline-item{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--b1);font-size:10px;}
+.tl-time{color:var(--text3);flex-shrink:0;width:50px;}
+.tl-agent{flex-shrink:0;}
+.tl-text{color:var(--text2);}
+
+.empty-state{color:var(--text3);font-size:10px;padding:8px 0;}
+strong{font-weight:600;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo-block">
+    <svg class="logo-claw" viewBox="0 0 28 28" fill="none">
+      <path d="M14 3L19 11L14 9L9 11Z" fill="#00d4ff" opacity="0.9"/>
+      <path d="M14 9L21 18L14 15L7 18Z" fill="#0099cc" opacity="0.9"/>
+      <path d="M14 15L22 24L14 21L6 24Z" fill="#006688" opacity="0.9"/>
+      <circle cx="14" cy="14" r="12.5" stroke="#00d4ff" stroke-width="0.5" fill="none" opacity="0.2"/>
+    </svg>
+    <div>
+      <div class="logo-name">OPENCLAW</div>
+      <div class="logo-sub">CYBER INTELLIGENCE PLATFORM</div>
+    </div>
+  </div>
+
+  <div class="header-metrics">
+    <div class="hmetric">
+      <div class="hmetric-label">THREATS<br>ATTIVE</div>
+      <div class="hmetric-value red" id="hm-threats">0</div>
+    </div>
+    <div class="hmetric">
+      <div class="hmetric-label">ALERT<br>SESSIONE</div>
+      <div class="hmetric-value amber" id="hm-alerts">0</div>
+    </div>
+    <div class="hmetric">
+      <div class="hmetric-label">IOC<br>ESTRATTI</div>
+      <div class="hmetric-value cyan" id="hm-ioc">0</div>
+    </div>
+    <div class="hmetric">
+      <div class="hmetric-label">QUERY<br>TOTALI</div>
+      <div class="hmetric-value green" id="hm-queries">0</div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <select class="model-select" id="modelSelect">
+      {% for m in models %}
+      <option value="{{ m }}" {% if m == default_model %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+      {% if not models %}
+      <option value="llama3.2">llama3.2</option>
+      {% endif %}
+    </select>
+    <div class="online-badge"><span class="pulse-dot"></span>ONLINE</div>
+  </div>
+</header>
+
+<!-- LEFT SIDEBAR -->
+<nav class="sidebar-left">
+  <div class="sidebar-scroll">
+    <div class="s-section">AGENTI</div>
+    <button class="agent-btn active" data-agent="" onclick="selectAgent(this,'')">
+      <div class="dot" style="background:var(--purple)"></div>
+      <span class="aname">Auto · Orchestrator</span>
+      <span class="atag" style="color:var(--purple)">◆</span>
+    </button>
+    <button class="agent-btn" data-agent="triage" onclick="selectAgent(this,'triage')">
+      <div class="dot" style="background:var(--red)"></div>
+      <span class="aname">Triage</span>
+      <span class="atag" style="color:var(--red)">T</span>
+    </button>
+    <button class="agent-btn" data-agent="osint" onclick="selectAgent(this,'osint')">
+      <div class="dot" style="background:var(--cyan)"></div>
+      <span class="aname">OSINT</span>
+      <span class="atag" style="color:var(--cyan)">O</span>
+    </button>
+    <button class="agent-btn" data-agent="threat_intel" onclick="selectAgent(this,'threat_intel')">
+      <div class="dot" style="background:var(--amber)"></div>
+      <span class="aname">Threat Intel</span>
+      <span class="atag" style="color:var(--amber)">I</span>
+    </button>
+    <button class="agent-btn" data-agent="playbook" onclick="selectAgent(this,'playbook')">
+      <div class="dot" style="background:var(--green)"></div>
+      <span class="aname">Playbook IR</span>
+      <span class="atag" style="color:var(--green)">P</span>
+    </button>
+    <button class="agent-btn" data-agent="hunter" onclick="selectAgent(this,'hunter')">
+      <div class="dot" style="background:var(--coral)"></div>
+      <span class="aname">Threat Hunter</span>
+      <span class="atag" style="color:var(--coral)">H</span>
+    </button>
+
+    <div class="s-section">QUICK FIRE</div>
+    <button class="quick-item" onclick="quickQuery('Analizza questo alert SIEM: ')">Alert triage</button>
+    <button class="quick-item" onclick="quickQuery('Lookup IOC: ')">IOC lookup</button>
+    <button class="quick-item" onclick="quickQuery('Spiega tecnica MITRE ')">MITRE lookup</button>
+    <button class="quick-item" onclick="quickQuery('CVE-')">CVE briefing</button>
+    <button class="quick-item" onclick="quickQuery('Crea playbook per ')">Crea playbook</button>
+    <button class="quick-item" onclick="quickQuery('Scrivi regola Sigma per ')">Sigma rule</button>
+    <button class="quick-item" onclick="quickQuery('Scrivi query KQL per ')">KQL / Sentinel</button>
+    <button class="quick-item" onclick="quickQuery('Scrivi query SPL per ')">SPL / Splunk</button>
+    <button class="quick-item" onclick="quickQuery('Regola YARA per ')">YARA rule</button>
+    <button class="quick-item" onclick="quickQuery('Analizza questo log: ')">Log analysis</button>
+    <button class="quick-item" onclick="quickQuery('Profila gruppo APT: ')">APT profile</button>
+    <button class="quick-item" onclick="quickQuery('Analizza phishing: ')">Phishing analysis</button>
+
+    <div class="s-section">SESSIONE</div>
+    <button class="quick-item" onclick="newSession()">↺ Nuova sessione</button>
+    <button class="quick-item" onclick="showTab('reports')">⬡ Report salvati</button>
+    <button class="quick-item" onclick="showTab('incidents')">◉ Incidenti</button>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sys-stat"><span class="sys-stat-label">SESSION</span><span class="sys-stat-val" id="sess-id-label">—</span></div>
+    <div class="sys-stat"><span class="sys-stat-label">OLLAMA</span><span class="sys-stat-val" id="ollama-status" style="color:var(--text3)">checking...</span></div>
+    <div class="sys-stat"><span class="sys-stat-label">UPTIME</span><span class="sys-stat-val" id="uptime-label">00:00:00</span></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- DASHBOARD -->
+  <div class="dashboard">
+    <div class="dash-card c-red">
+      <div class="dash-label">THREATS ATTIVE</div>
+      <div class="dash-value" id="d-threats">0</div>
+      <div class="dash-sub">incidenti aperti</div>
+    </div>
+    <div class="dash-card c-amber">
+      <div class="dash-label">ALERT / SESSIONE</div>
+      <div class="dash-value" id="d-alerts">0</div>
+      <div class="dash-sub">analizzati</div>
+    </div>
+    <div class="dash-card c-cyan">
+      <div class="dash-label">IOC ESTRATTI</div>
+      <div class="dash-value" id="d-ioc">0</div>
+      <div class="dash-sub">corrente</div>
+    </div>
+    <div class="dash-card c-green">
+      <div class="dash-label">QUERY TOTALI</div>
+      <div class="dash-value" id="d-queries">0</div>
+      <div class="dash-sub">agenti attivati</div>
+    </div>
+    <div class="dash-card c-purple">
+      <div class="dash-label">LIVE THREAT FEED</div>
+      <div class="threat-feed" id="threatFeed">
+        <div class="tf-item"><span class="tf-sev med">SYS</span><span class="tf-time">--:--</span><span class="tf-desc">Inizializzazione feed...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat-wrap">
+    <div class="messages" id="messages">
+      <div class="welcome-banner">
+        <div class="wb-title">// OPENCLAW CYBER INTELLIGENCE</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.7;margin-bottom:4px;">
+          Sistema multi-agente per operazioni SOC. Seleziona un agente o usa il routing automatico.<br>
+          Assicurati che <code style="color:var(--cyan);background:var(--bg3);padding:1px 5px;border-radius:2px">ollama serve</code> sia attivo sul tuo PC.
+        </div>
+        <div class="wb-grid">
+          <div class="wb-agent" onclick="selectAgentByName('triage')">
+            <div class="wb-agent-name" style="color:var(--red)">⬡ TRIAGE</div>
+            <div class="wb-agent-desc">Alert, severity, SIEM events</div>
+          </div>
+          <div class="wb-agent" onclick="selectAgentByName('osint')">
+            <div class="wb-agent-name" style="color:var(--cyan)">◎ OSINT</div>
+            <div class="wb-agent-desc">IP, hash, domain, reputation</div>
+          </div>
+          <div class="wb-agent" onclick="selectAgentByName('threat_intel')">
+            <div class="wb-agent-name" style="color:var(--amber)">◈ INTEL</div>
+            <div class="wb-agent-desc">MITRE, CVE, APT groups</div>
+          </div>
+          <div class="wb-agent" onclick="selectAgentByName('playbook')">
+            <div class="wb-agent-name" style="color:var(--green)">▶ PLAYBOOK</div>
+            <div class="wb-agent-desc">IR procedures, containment</div>
+          </div>
+          <div class="wb-agent" onclick="selectAgentByName('hunter')">
+            <div class="wb-agent-name" style="color:var(--coral)">◉ HUNTER</div>
+            <div class="wb-agent-desc">Sigma, KQL, YARA, SPL</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="typing-row" id="typing">
+      <div class="typing-dots">
+        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+      </div>
+      <span id="typing-label">elaborazione...</span>
+    </div>
+
+    <div class="input-zone">
+      <div class="input-top">
+        <span class="terminal-prefix" id="termPrefix">analyst@openclaw:~$</span>
+        <textarea class="chat-input" id="chatInput"
+          placeholder="IOC, alert SIEM, tecnica MITRE, CVE, log... (Enter invia, Shift+Enter a capo)"
+          onkeydown="handleKey(event)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">SEND ↗</button>
+      </div>
+      <div class="input-bottom">
+        <div class="active-agent-strip">
+          <div class="agent-indicator" id="agentDot" style="background:var(--purple)"></div>
+          <span id="activeLabel">Auto · Orchestrator</span>
+        </div>
+        <span>Modello: <span id="modelLabel">llama3.2</span> · Enter invia · Shift+Enter a capo</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- RIGHT SIDEBAR -->
+<aside class="sidebar-right">
+  <div class="right-tabs">
+    <button class="rtab active" id="tab-incidents" onclick="showTab('incidents')">EVENTS</button>
+    <button class="rtab" id="tab-reports" onclick="showTab('reports')">REPORTS</button>
+    <button class="rtab" id="tab-mitre" onclick="showTab('mitre')">MITRE</button>
+    <button class="rtab" id="tab-timeline" onclick="showTab('timeline')">LOG</button>
+  </div>
+  <div class="right-content" id="rightContent"></div>
+</aside>
+
+</div>
+
+<script>
+// STATE
+let sessionId = genId();
+let selectedAgent = '';
+let isLoading = false;
+let queryCount = 0, iocCount = 0, alertCount = 0;
+let timeline = [];
+let startTime = Date.now();
+let currentTab = 'incidents';
+
+const AGENT_META = {
+  '':           {label:'Auto · Orchestrator', color:'var(--purple)', char:'◆', pill:'ORCH'},
+  triage:       {label:'Triage',              color:'var(--red)',    char:'⬡', pill:'TRIAGE'},
+  osint:        {label:'OSINT',               color:'var(--cyan)',   char:'◎', pill:'OSINT'},
+  threat_intel: {label:'Threat Intel',        color:'var(--amber)',  char:'◈', pill:'INTEL'},
+  playbook:     {label:'Playbook IR',         color:'var(--green)',  char:'▶', pill:'IR'},
+  hunter:       {label:'Threat Hunter',       color:'var(--coral)',  char:'◉', pill:'HUNT'},
+};
+
+function genId(){ return 'SES-'+Math.random().toString(36).substr(2,6).toUpperCase(); }
+
+// Init
+document.getElementById('sess-id-label').textContent = sessionId;
+document.getElementById('modelSelect').addEventListener('change',function(){
+  document.getElementById('modelLabel').textContent = this.value;
+});
+
+// Uptime
+setInterval(()=>{
+  const e=Math.floor((Date.now()-startTime)/1000);
+  const h=String(Math.floor(e/3600)).padStart(2,'0');
+  const m=String(Math.floor((e%3600)/60)).padStart(2,'0');
+  const s=String(e%60).padStart(2,'0');
+  document.getElementById('uptime-label').textContent=`${h}:${m}:${s}`;
+},1000);
+
+// Ollama check
+async function checkOllama(){
+  try{
+    const r=await fetch('/api/models');
+    const d=await r.json();
+    const el=document.getElementById('ollama-status');
+    if(d.models&&d.models.length>0){el.textContent='ACTIVE';el.style.color='var(--green)';}
+    else{el.textContent='NO MODELS';el.style.color='var(--amber)';}
+  }catch{
+    const el=document.getElementById('ollama-status');
+    el.textContent='OFFLINE';el.style.color='var(--red)';
+  }
+}
+checkOllama();
+setInterval(checkOllama,30000);
+
+// Threat feed
+const FEED=[
+  {sev:'crit',desc:'Mimikatz rilevato su WORKSTATION-07'},
+  {sev:'high',desc:'Brute force SSH da 45.142.212.x'},
+  {sev:'high',desc:'Lateral movement via SMB rilevato'},
+  {sev:'med', desc:'DNS beaconing verso dominio sospetto'},
+  {sev:'crit',desc:'Credential dump tentato su DC01'},
+  {sev:'med', desc:'Port scan esterno su range /24'},
+];
+function updateFeed(){
+  const f=document.getElementById('threatFeed');
+  f.innerHTML=FEED.slice(0,4).map((item,i)=>{
+    const t=new Date(Date.now()-i*180000).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="tf-item"><span class="tf-sev ${item.sev}">${item.sev.toUpperCase()}</span><span class="tf-time">${t}</span><span class="tf-desc">${item.desc}</span></div>`;
+  }).join('');
+}
+updateFeed();
+setInterval(updateFeed,60000);
+
+// Agent selection
+function selectAgent(btn, agent){
+  document.querySelectorAll('.agent-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedAgent=agent;
+  const m=AGENT_META[agent]||AGENT_META[''];
+  document.getElementById('activeLabel').textContent=m.label;
+  document.getElementById('agentDot').style.background=m.color;
+  document.getElementById('termPrefix').textContent=agent?`analyst@${agent}:~$`:'analyst@openclaw:~$';
+}
+function selectAgentByName(agent){
+  const btn=document.querySelector(`[data-agent="${agent}"]`);
+  if(btn) selectAgent(btn,agent);
+}
+
+function quickQuery(prefix){
+  const inp=document.getElementById('chatInput');
+  inp.value=prefix; inp.focus();
+  inp.setSelectionRange(inp.value.length,inp.value.length);
+}
+
+function newSession(){
+  sessionId=genId(); queryCount=0; iocCount=0; alertCount=0; timeline=[];
+  document.getElementById('sess-id-label').textContent=sessionId;
+  updateCounters();
+  document.getElementById('messages').innerHTML=`<div style="font-size:10px;color:var(--text3);padding:8px;border:1px solid var(--b1);border-radius:2px">◉ Nuova sessione — ${sessionId}</div>`;
+  refreshTab();
+}
+
+function updateCounters(){
+  document.getElementById('hm-threats').textContent=0;
+  document.getElementById('hm-alerts').textContent=alertCount;
+  document.getElementById('hm-ioc').textContent=iocCount;
+  document.getElementById('hm-queries').textContent=queryCount;
+  document.getElementById('d-threats').textContent=0;
+  document.getElementById('d-alerts').textContent=alertCount;
+  document.getElementById('d-ioc').textContent=iocCount;
+  document.getElementById('d-queries').textContent=queryCount;
+}
+
+// Format
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function formatResponse(text){
+  text=text.replace(/```(\w*)\n?([\s\S]*?)```/g,(_,lang,code)=>{
+    const l=lang?`<span class="code-lang">${lang.toUpperCase()}</span>`:'';
+    return `<pre>${l}<code>${escHtml(code.trimEnd())}</code></pre>`;
+  });
+  text=text.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  text=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  text=text.replace(/\[(CRITICAL|HIGH|MEDIUM|LOW|INFO)\]/g,(_,s)=>`<span class="sev-${s}">[${s}]</span>`);
+  text=text.replace(/\[SEVERITY:\s*(CRITICAL|HIGH|MEDIUM|LOW|INFO)\]/g,(_,s)=>`<span class="sev-${s}">[SEVERITY: ${s}]</span>`);
+  text=text.replace(/^## (.+)$/gm,'<strong style="color:var(--cyan);font-size:12px;display:block;margin:8px 0 4px">$1</strong>');
+  text=text.replace(/^# (.+)$/gm,'<strong style="color:var(--cyan);font-size:13px;display:block;margin:8px 0 4px">$1</strong>');
+  text=text.replace(/^\[ \] /gm,'<span style="color:var(--text3)">☐</span> ');
+  text=text.replace(/^\[x\] /gim,'<span style="color:var(--green)">☑</span> ');
+  text=text.replace(/\n/g,'<br>');
+  return text;
+}
+
+function getTime(){return new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+
+function addMsg(role, data, agentKey){
+  const msgs=document.getElementById('messages');
+  const div=document.createElement('div');
+  div.className='msg '+(role==='user'?'user':'agent');
+
+  const meta=AGENT_META[agentKey||'']||AGENT_META[''];
+  const color=data.agent_color||meta.color;
+  const pill=data.agent_label?data.agent_label.toUpperCase():meta.pill;
+  const char=data.agent_icon||meta.char;
+  const ts=getTime();
+
+  if(role==='user'){
+    div.innerHTML=`
+      <div class="msg-av user">U</div>
+      <div class="msg-body">
+        <div class="msg-header" style="justify-content:flex-end">
+          <span>${ts}</span>
+          <span class="agent-pill" style="background:rgba(255,255,255,0.04);color:var(--text3);border:1px solid var(--b1)">YOU</span>
+        </div>
+        <div class="msg-bubble">${escHtml(typeof data==='string'?data:data.query||'')}</div>
+      </div>`;
+  }else{
+    const response=typeof data==='string'?data:data.response||'';
+    const iocs=data.iocs_found||{};
+    const links=data.lookup_links||{};
+    const hasIocs=Object.values(iocs).some(v=>v&&v.length>0);
+    div.innerHTML=`
+      <div class="msg-av agent" style="border-color:${color}30;color:${color}">${char}</div>
+      <div class="msg-body">
+        <div class="msg-header">
+          <span class="agent-pill" style="background:${color}15;color:${color};border:1px solid ${color}30">${pill}</span>
+          <span>${ts}</span>
+        </div>
+        <div class="msg-bubble">${formatResponse(response)}</div>
+        ${hasIocs?renderIocPanel(iocs,links):''}
+        ${data.saved_report?`<div class="report-saved">◉ Report: ${data.saved_report.split(/[\\/]/).pop()}</div>`:''}
+      </div>`;
+  }
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function renderIocPanel(iocs,links){
+  let rows='';
+  for(const [type,vals] of Object.entries(iocs)){
+    if(vals&&vals.length) rows+=`<div class="ioc-row"><span class="ioc-type">${type.toUpperCase()}</span><span class="ioc-val">${vals.join(' · ')}</span></div>`;
+  }
+  let lhtml='';
+  if(Object.keys(links).length){
+    lhtml='<div class="lookup-links">'+Object.entries(links).map(([n,u])=>`<a class="lookup-link" href="${u}" target="_blank">${n} ↗</a>`).join('')+'</div>';
+  }
+  return `<div class="ioc-panel"><div class="ioc-header">◉ IOC ESTRATTI AUTOMATICAMENTE</div><div class="ioc-body">${rows}${lhtml}</div></div>`;
+}
+
+// SEND
+async function sendMessage(){
+  if(isLoading) return;
+  const inp=document.getElementById('chatInput');
+  const query=inp.value.trim();
+  if(!query) return;
+  inp.value='';
+  addMsg('user',{query},selectedAgent);
+
+  isLoading=true;
+  document.getElementById('sendBtn').disabled=true;
+  const typing=document.getElementById('typing');
+  typing.classList.add('show');
+  const meta=AGENT_META[selectedAgent]||AGENT_META[''];
+  document.getElementById('typing-label').textContent=`${meta.label} sta elaborando...`;
+
+  try{
+    const model=document.getElementById('modelSelect').value;
+    const res=await fetch('/api/chat',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({query,session_id:sessionId,model,agent:selectedAgent||null})
+    });
+    const data=await res.json();
+    if(data.error){
+      addMsg('agent',{response:'❌ '+data.error,agent_label:'ERROR',agent_color:'var(--red)',agent_icon:'✕'},'');
+    }else{
+      addMsg('agent',data,data.agent);
+      queryCount++; alertCount++;
+      const hasIocs=data.iocs_found&&Object.values(data.iocs_found).some(v=>v&&v.length);
+      if(hasIocs) iocCount+=Object.values(data.iocs_found).flat().length;
+      updateCounters();
+      timeline.unshift({time:getTime(),agent:data.agent_label||'ORCH',text:query.substring(0,40)+(query.length>40?'…':'')});
+      if(timeline.length>20) timeline.pop();
+      if(data.saved_report) setTimeout(loadReports,500);
+      if(currentTab==='timeline') renderTimeline();
+    }
+  }catch(e){
+    addMsg('agent',{response:`❌ Connessione Flask persa: ${e.message}`,agent_color:'var(--red)',agent_label:'ERROR',agent_icon:'✕'},'');
+  }
+
+  isLoading=false;
+  document.getElementById('sendBtn').disabled=false;
+  typing.classList.remove('show');
+}
+
+function handleKey(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}
+}
+
+// TABS
+function showTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
+  const btn=document.getElementById('tab-'+tab);
+  if(btn) btn.classList.add('active');
+  refreshTab();
+}
+function refreshTab(){
+  if(currentTab==='incidents') renderIncidents();
+  else if(currentTab==='reports') loadReports();
+  else if(currentTab==='mitre') renderMitre();
+  else if(currentTab==='timeline') renderTimeline();
+}
+
+async function renderIncidents(){
+  const el=document.getElementById('rightContent');
+  try{
+    const r=await fetch('/api/incidents');
+    const d=await r.json();
+    const incs=d.incidents||[];
+    const sevCard={CRITICAL:'sev-c',HIGH:'sev-h',MEDIUM:'sev-m',LOW:'sev-l'};
+    const sevBadge={CRITICAL:'C',HIGH:'H',MEDIUM:'M',LOW:'L'};
+    let html=`<div class="panel-label">INCIDENTI APERTI</div>`;
+    if(!incs.length) html+=`<div class="empty-state">Nessun incidente registrato.</div>`;
+    else html+=incs.map(i=>`
+      <div class="inc-card ${sevCard[i.severity]||'sev-l'}">
+        <div class="inc-title">${i.title}</div>
+        <div class="inc-meta">
+          <span class="sev-badge ${sevBadge[i.severity]||'L'}">${i.severity}</span>
+          <span>${i.status}</span>
+          <span>${(i.created_at||'').split('T')[0]}</span>
+        </div>
+      </div>`).join('');
+    html+=`<div class="panel-label" style="margin-top:14px">METRICHE SESSIONE</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <div style="background:var(--bg2);border:1px solid var(--b1);border-radius:2px;padding:8px;text-align:center">
+        <div style="font-size:18px;font-weight:700;color:var(--cyan);font-family:var(--title)">${queryCount}</div>
+        <div style="font-size:8px;color:var(--text3);letter-spacing:1px">QUERY</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--b1);border-radius:2px;padding:8px;text-align:center">
+        <div style="font-size:18px;font-weight:700;color:var(--amber);font-family:var(--title)">${iocCount}</div>
+        <div style="font-size:8px;color:var(--text3);letter-spacing:1px">IOC</div>
+      </div>
+    </div>`;
+    el.innerHTML=html;
+  }catch{el.innerHTML='<div class="empty-state">Errore caricamento.</div>';}
+}
+
+async function loadReports(){
+  const el=document.getElementById('rightContent');
+  try{
+    const r=await fetch('/api/reports');
+    const d=await r.json();
+    const reps=d.reports||[];
+    let html=`<div class="panel-label">REPORT GENERATI</div>`;
+    if(!reps.length) html+='<div class="empty-state">Nessun report salvato.</div>';
+    else html+=reps.map(rep=>`
+      <div class="rep-item" onclick="viewReport('${rep.filename}')">
+        <div class="rep-name">${rep.filename}</div>
+        <div class="rep-meta"><span>${rep.modified}</span><span>${rep.size_kb} KB</span></div>
+      </div>`).join('');
+    el.innerHTML=html;
+  }catch{el.innerHTML='<div class="empty-state">Errore.</div>';}
+}
+
+async function viewReport(fn){
+  const r=await fetch('/api/reports/'+fn);
+  const d=await r.json();
+  addMsg('agent',{response:d.content,agent_label:'Report',agent_color:'var(--green)',agent_icon:'▶'},'playbook');
+}
+
+const MITRE_REF=[
+  {id:'T1566',name:'Phishing'},{id:'T1190',name:'Exploit Public App'},
+  {id:'T1078',name:'Valid Accounts'},{id:'T1059',name:'Cmd & Scripting'},
+  {id:'T1059.001',name:'PowerShell'},{id:'T1053',name:'Scheduled Task'},
+  {id:'T1543',name:'Create/Modify Svc'},{id:'T1003',name:'Credential Dump'},
+  {id:'T1055',name:'Process Injection'},{id:'T1027',name:'Obfuscated Files'},
+  {id:'T1021',name:'Remote Services'},{id:'T1071',name:'App Layer Proto'},
+  {id:'T1041',name:'Exfil Over C2'},{id:'T1486',name:'Data Encrypted'},
+  {id:'T1133',name:'External Remote'},{id:'T1105',name:'Ingress Tool Xfer'},
+];
+
+function renderMitre(){
+  const el=document.getElementById('rightContent');
+  let html=`<div class="panel-label">MITRE ATT&amp;CK QUICK REF</div>`;
+  html+=MITRE_REF.map(m=>`
+    <div class="mitre-row" onclick="quickQuery('Spiega tecnica MITRE ${m.id} e come rilevarla: ')">
+      <span class="mitre-id">${m.id}</span>
+      <span class="mitre-name">${m.name}</span>
+    </div>`).join('');
+  el.innerHTML=html;
+}
+
+function renderTimeline(){
+  const el=document.getElementById('rightContent');
+  let html=`<div class="panel-label">ACTIVITY LOG</div>`;
+  if(!timeline.length) html+='<div class="empty-state">Nessuna attività registrata.</div>';
+  else html+=timeline.map(t=>`
+    <div class="timeline-item">
+      <span class="tl-time">${t.time}</span>
+      <span class="tl-agent" style="color:var(--cyan2);font-size:9px">[${t.agent}]</span>
+      <span class="tl-text">${t.text}</span>
+    </div>`).join('');
+  el.innerHTML=html;
+}
+
+// Boot
+showTab('incidents');
+setInterval(refreshTab,15000);
+</script>
+</body>
+</html>
